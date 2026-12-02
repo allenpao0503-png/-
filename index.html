@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>C – Am – F – G 流行和弦旋律創作工作坊（16小節四句版）</title>
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --bg-panel: #1e293b;
+      --bg-card: #283548;
+      --border-color: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-cyan: #06b6d4;
+      --accent-amber: #f59e0b;
+      --accent-emerald: #10b981;
+      --accent-rose: #f43f5e;
+      --c-chord: #3b82f6;
+      --am-chord: #8b5cf6;
+      --f-chord: #10b981;
+      --g-chord: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 12px 16px 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    /* 頂部標題與控制列 */
+    .header-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .title-area h1 {
+      margin: 0 0 3px 0;
+      font-size: 1.2rem;
+      background: linear-gradient(90deg, #38bdf8, #818cf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .title-area p {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .controls-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button {
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-main);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.12s ease;
+    }
+
+    button:hover {
+      border-color: var(--accent-cyan);
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .btn-play {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border-color: #34d399;
+      color: #fff;
+      padding: 6px 15px;
+    }
+
+    .btn-play.playing {
+      background: linear-gradient(135deg, #f43f5e, #e11d48);
+      border-color: #fda4af;
+    }
+
+    .btn-active {
+      background: var(--accent-cyan);
+      color: #082f49;
+      border-color: #67e8f9;
+    }
+
+    .btn-tie {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: rgba(245, 158, 11, 0.5);
+      color: #fcd34d;
+    }
+
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.15);
+      border-color: rgba(244, 63, 94, 0.45);
+      color: #fda4af;
+    }
+
+    .btn-phrase-play {
+      padding: 3px 9px;
+      font-size: 0.75rem;
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.4);
+      color: #7dd3fc;
+    }
+
+    .btn-phrase-play:hover {
+      background: rgba(56, 189, 248, 0.28);
+    }
+
+    .pill-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .pill-control select,
+    .pill-control input[type="range"] {
+      background: transparent;
+      color: var(--text-main);
+      border: none;
+      font-size: 0.8rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .pill-control select option {
+      background: var(--bg-panel);
+      color: var(--text-main);
+    }
+
+    .pill-control input[type="range"] {
+      width: 72px;
+      accent-color: var(--accent-cyan);
+    }
+
+    /* 編輯工具列 */
+    .toolbar-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 8px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .toolbar-left, .toolbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    /* 16 小節（四句旋律）和弦網格區 */
+    .sequencer-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sequencer-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .legend-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+    }
+
+    .swatch-chord {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      background: rgba(16, 185, 129, 0.35);
+      border: 1.5px solid #10b981;
+      display: inline-block;
+    }
+
+    .swatch-nonchord {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      background: rgba(244, 63, 94, 0.3);
+      border: 1.5px solid #fb7185;
+      display: inline-block;
+    }
+
+    .status-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 4px 12px;
+      font-size: 0.83rem;
+      min-height: 30px;
+    }
+
+    /* 四句容器（可捲動區，確保下方鋼琴鍵盤始終容易操作） */
+    .phrases-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 380px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .phrases-wrapper::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .phrases-wrapper::-webkit-scrollbar-thumb {
+      background: #475569;
+      border-radius: 999px;
+    }
+
+    .phrase-section {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      transition: border-color 0.15s ease;
+    }
+
+    .phrase-section.active-phrase {
+      border-color: #38bdf8;
+      background: rgba(15, 23, 42, 0.92);
+    }
+
+    .phrase-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .phrase-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+
+    .phrase-tag {
+      font-size: 0.72rem;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.22);
+      color: #a5b4fc;
+      border: 1px solid rgba(99, 102, 241, 0.45);
+    }
+
+    .measures-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 900px) {
+      .measures-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 520px) {
+      .measures-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .measure-box {
+      background: var(--bg-dark);
+      border: 1.5px solid var(--border-color);
+      border-radius: 9px;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: border-color 0.15s ease;
+    }
+
+    .measure-box.active-measure {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 1px rgba(6, 182, 212, 0.35);
+    }
+
+    .measure-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+      padding-bottom: 4px;
+    }
+
+    .measure-num-badge {
+      font-size: 0.7rem;
+      color: #94a3b8;
+      font-weight: 700;
+      margin-right: 4px;
+    }
+
+    .chord-badge {
+      font-size: 0.92rem;
+      font-weight: 800;
+      padding: 1px 8px;
+      border-radius: 5px;
+      color: #fff;
+    }
+
+    .chord-C { background: var(--c-chord); }
+    .chord-Am { background: var(--am-chord); }
+    .chord-F { background: var(--f-chord); }
+    .chord-G { background: var(--g-chord); color: #1e1b4b; }
+
+    .chord-info {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .steps-container {
+      display: grid;
+      gap: 4px;
+    }
+
+    .steps-container.grid-4 {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .steps-container.grid-8 {
+      grid-template-columns: repeat(8, 1fr);
+      gap: 2px;
+    }
+
+    .step-cell {
+      position: relative;
+      background: var(--bg-card);
+      border: 1.5px solid #334155;
+      border-radius: 6px;
+      min-height: 50px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 3px 1px;
+      transition: all 0.1s ease;
+    }
+
+    /* 網格內區分和弦音（翠綠色）與和弦外音（珊瑚粉） */
+    .step-cell.cell-chord-tone {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(16, 185, 129, 0.65);
+    }
+
+    .step-cell.cell-non-chord-tone {
+      background: rgba(244, 63, 94, 0.18);
+      border-color: rgba(251, 113, 133, 0.68);
+    }
+
+    .step-cell.selected {
+      border-color: #38bdf8 !important;
+      box-shadow: inset 0 0 0 1.5px #38bdf8, 0 0 8px rgba(56, 189, 248, 0.35);
+    }
+
+    .step-cell.playing {
+      border-color: #fde047 !important;
+      box-shadow: 0 0 10px rgba(250, 204, 21, 0.75);
+      transform: translateY(-2px);
+    }
+
+    .step-cell.is-tie {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.5);
+    }
+
+    .beat-num {
+      position: absolute;
+      top: 2px;
+      left: 3px;
+      font-size: 0.58rem;
+      color: #94a3b8;
+      font-weight: 700;
+    }
+
+    .tone-role-tag {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      font-size: 0.54rem;
+      font-weight: 800;
+      padding: 0 3px;
+      border-radius: 3px;
+      line-height: 1.2;
+    }
+
+    .role-chord {
+      background: rgba(16, 185, 129, 0.28);
+      color: #6ee7b7;
+    }
+
+    .role-nonchord {
+      background: rgba(244, 63, 94, 0.3);
+      color: #fda4af;
+    }
+
+    .cell-note {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #f8fafc;
+      margin-top: 6px;
+    }
+
+    .cell-solfege {
+      font-size: 0.64rem;
+      color: #cbd5e1;
+    }
+
+    /* 雙八度虛擬鋼琴鍵盤（經典純白鍵與純黑鍵） */
+    .piano-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 9px 14px 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: sticky;
+      bottom: 4px;
+      z-index: 10;
+      box-shadow: 0 -6px 20px rgba(2, 6, 23, 0.75);
+    }
+
+    .piano-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      gap: 6px;
+    }
+
+    .piano-stage {
+      position: relative;
+      width: 100%;
+      height: 155px;
+      background: #090d16;
+      border-radius: 8px;
+      padding: 4px;
+      overflow: hidden;
+    }
+
+    .white-keys {
+      display: grid;
+      grid-template-columns: repeat(15, 1fr);
+      gap: 2px;
+      width: 100%;
+      height: 100%;
+    }
+
+    .white-key {
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 85%, #cbd5e1 100%);
+      border: 1px solid #94a3b8;
+      border-radius: 0 0 6px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 6px;
+      cursor: pointer;
+      transition: background 0.06s ease, transform 0.05s ease;
+    }
+
+    .white-key.active {
+      background: linear-gradient(180deg, #bae6fd 0%, #38bdf8 100%);
+      transform: translateY(2px);
+    }
+
+    .w-name {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .w-solfege {
+      font-size: 0.62rem;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    .black-keys {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      right: 4px;
+      height: 58%;
+      pointer-events: none;
+    }
+
+    .black-key {
+      position: absolute;
+      top: 0;
+      width: calc((100% / 15) * 0.64);
+      height: 100%;
+      background: linear-gradient(180deg, #334155 0%, #0f172a 85%, #020617 100%);
+      border: 1px solid #020617;
+      border-radius: 0 0 5px 5px;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 5px;
+      pointer-events: auto;
+      cursor: pointer;
+      z-index: 2;
+    }
+
+    .black-key.active {
+      background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
+      transform: translateY(2px);
+    }
+
+    .b-name {
+      font-size: 0.6rem;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+
+    /* 頁尾與右下角設計者署名 */
+    .footer-credit {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      padding: 2px 4px;
+    }
+
+    .designer-tag {
+      font-weight: 700;
+      color: #cbd5e1;
+      letter-spacing: 0.04em;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 頂部控制列 -->
+    <header class="header-card">
+      <div class="title-area">
+        <h1>🎵 C – Am – F – G 流行和弦旋律創作工作坊（16小節四句版）</h1>
+        <p>共四句樂句（16小節），點擊網格選取位置並彈奏下方鋼琴，建立完整歌曲段落！</p>
+      </div>
+
+      <div class="controls-group">
+        <button id="btnPlay" class="btn-play">▶ 播放全曲 (16小節)</button>
+        <button id="btnLoop" class="btn-active">🔁 循環：開</button>
+
+        <div class="pill-control">
+          <span>伴奏風格：</span>
+          <select id="accompanimentMode">
+            <option value="piano">🎹 鋼琴柱式和弦</option>
+            <option value="guitar">🎸 木吉他民謠刷弦</option>
+            <option value="arpeggio">🎼 抒情分解琶音</option>
+            <option value="rock">⚡ 搖滾柱式和弦</option>
+            <option value="country">🤠 鄉村風切分音型</option>
+          </select>
+        </div>
+
+        <div class="pill-control">
+          <span>速度 BPM：</span>
+          <input id="bpmInput" type="range" min="60" max="140" value="96" />
+          <strong id="bpmText" style="color:#f8fafc; min-width:28px;">96</strong>
+        </div>
+      </div>
+    </header>
+
+    <!-- 網格模式與音符操作列 -->
+    <section class="toolbar-card">
+      <div class="toolbar-left">
+        <span style="font-size:0.8rem; color:var(--text-muted); font-weight:600;">每句拍子細分：</span>
+        <button id="btnMode16" class="btn-active">每拍 1 音（共 64 格）</button>
+        <button id="btnMode32">八分音符（共 128 格）</button>
+      </div>
+
+      <div class="toolbar-right">
+        <button id="btnTie" class="btn-tie">〰 設為延音 (——)</button>
+        <button id="btnRest">🔇 休止符／清除此格</button>
+        <button id="btnDemo">✨ 一鍵填入四句範例曲</button>
+        <button id="btnClear" class="btn-danger">🗑 全部清除</button>
+      </div>
+    </section>
+
+    <!-- 16 小節四句和弦旋律網格 -->
+    <main class="sequencer-card">
+      <div class="sequencer-top">
+        <div class="legend-bar">
+          <span style="font-weight:600;">旋律格子色彩標示：</span>
+          <span class="legend-badge"><i class="swatch-chord"></i> <span style="color:#6ee7b7;">翠綠色＝和弦內音</span></span>
+          <span class="legend-badge"><i class="swatch-nonchord"></i> <span style="color:#fda4af;">珊瑚粉＝和弦外音</span></span>
+        </div>
+        <div class="status-banner" id="statusBanner">
+          <span style="color:var(--text-muted);">彈奏下方鋼琴鍵盤，即時顯示音名、唱名與和弦內外音分析</span>
+        </div>
+      </div>
+
+      <div class="phrases-wrapper" id="phrasesWrapper"></div>
+    </main>
+
+    <!-- 雙八度鋼琴鍵盤 -->
+    <section class="piano-card">
+      <div class="piano-header">
+        <span>🎹 雙八度虛擬鋼琴鍵盤（C4 – C6，支援滑鼠點擊、觸控與電腦鍵盤 A S D F G H J K）</span>
+        <span>輸入音符後自動跳至下一格，可隨時點擊各句「▶ 試聽此句」單獨檢查</span>
+      </div>
+
+      <div class="piano-stage">
+        <div class="white-keys" id="whiteKeys"></div>
+        <div class="black-keys" id="blackKeys"></div>
+      </div>
+    </section>
+
+    <!-- 右下角設計者署名 -->
+    <footer class="footer-credit">
+      <span>支援電腦、平板與手機瀏覽器直接互動發聲</span>
+      <span class="designer-tag">設計者：鮑顗丞</span>
+    </footer>
+  </div>
+
+  <script>
+    const BASE_CHORDS = [
+      {
+        name: 'C',
+        tones: 'C - E - G',
+        pitchClasses: ['C', 'E', 'G'],
+        freqs: [130.81, 196.00, 261.63, 329.63, 392.00],
+        bassRoot: 130.81,
+        bassFifth: 196.00
+      },
+      {
+        name: 'Am',
+        tones: 'A - C - E',
+        pitchClasses: ['A', 'C', 'E'],
+        freqs: [110.00, 164.81, 220.00, 261.63, 329.63],
+        bassRoot: 110.00,
+        bassFifth: 164.81
+      },
+      {
+        name: 'F',
+        tones: 'F - A - C',
+        pitchClasses: ['F', 'A', 'C'],
+        freqs: [87.31, 130.81, 174.61, 220.00, 261.63],
+        bassRoot: 87.31,
+        bassFifth: 130.81
+      },
+      {
+        name: 'G',
+        tones: 'G - B - D',
+        pitchClasses: ['G', 'B', 'D'],
+        freqs: [98.00, 146.83, 196.00, 246.94, 293.66],
+        bassRoot: 98.00,
+        bassFifth: 146.83
+      }
+    ];
+
+    const PHRASE_META = [
+      { title: '第 1 句（第 1–4 小節）', role: '起・主題動機' },
+      { title: '第 2 句（第 5–8 小節）', role: '承・發展呼應' },
+      { title: '第 3 句（第 9–12 小節）', role: '轉・高潮推升' },
+      { title: '第 4 句（第 13–16 小節）', role: '合・終止收束' }
+    ];
+
+    const TOTAL_MEASURES = 16;
+
+    function getChordByMeasure(mIdx) {
+      return BASE_CHORDS[mIdx % 4];
+    }
+
+    const SOLFEGE = {
+      'C': 'Do', 'C#': 'Di', 'D': 'Re', 'D#': 'Ri',
+      'E': 'Mi', 'F': 'Fa', 'F#': 'Fi', 'G': 'Sol',
+      'G#': 'Si', 'A': 'La', 'A#': 'Li', 'B': 'Si'
+    };
+
+    const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+    const KEY_MAP = {
+      'a': 'C4', 'w': 'C#4', 's': 'D4', 'e': 'D#4', 'd': 'E4',
+      'f': 'F4', 't': 'F#4', 'g': 'G4', 'y': 'G#4', 'h': 'A4',
+      'u': 'A#4', 'j': 'B4', 'k': 'C5', 'o': 'C#5', 'l': 'D5',
+      'p': 'D#5', ';': 'E5'
+    };
+
+    const PIANO_KEYS = [];
+    let whiteCounter = 0;
+    for (let midi = 60; midi <= 84; midi++) {
+      const pitchClass = NOTE_NAMES[midi % 12];
+      const octave = Math.floor(midi / 12) - 1;
+      const fullName = `${pitchClass}${octave}`;
+      const isBlack = pitchClass.includes('#');
+      const freq = 440 * Math.pow(2, (midi - 69) / 12);
+      PIANO_KEYS.push({
+        midi, pitchClass, octave, fullName,
+        solfege: SOLFEGE[pitchClass],
+        isBlack, freq,
+        whiteIdx: isBlack ? whiteCounter - 1 : whiteCounter
+      });
+      if (!isBlack) whiteCounter++;
+    }
+    const KEY_DICT = Object.fromEntries(PIANO_KEYS.map(k => [k.fullName, k]));
+
+    // 狀態變數（16 小節 × 最多 8 格 = 128 格）
+    let stepsPerMeasure = 4; // 4 (總64格) 或 8 (總128格)
+    let gridData = new Array(128).fill(null);
+    let selectedIdx = 0;
+    let isPlaying = false;
+    let isLoop = true;
+    let bpm = 96;
+    let accompaniment = 'piano'; // piano | guitar | arpeggio | rock | country
+    let playIdx = -1;
+    let timerId = null;
+    let playRangeStartEighth = 0;
+    let playRangeEndEighth = 128; // 16 小節 × 8 個八分音符 = 128
+
+    // Web Audio API 引擎
+    let audioCtx = null;
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playMelodyNote(freq, durationSec) {
+      ensureAudio();
+      const now = audioCtx.currentTime;
+      const osc1 = audioCtx.createOscillator();
+      const osc2 = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc1.type = 'triangle';
+      osc1.frequency.setValueAtTime(freq, now);
+
+      osc2.type = 'sine';
+      osc2.frequency.setValueAtTime(freq * 2, now);
+
+      const subGain = audioCtx.createGain();
+      subGain.gain.setValueAtTime(0.18, now);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.38, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.24, now + Math.max(0.1, durationSec * 0.6));
+      gain.gain.exponentialRampToValueAtTime(0.001, now + durationSec + 0.12);
+
+      osc1.connect(gain);
+      osc2.connect(subGain);
+      subGain.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc1.start(now);
+      osc2.start(now);
+      osc1.stop(now + durationSec + 0.15);
+      osc2.stop(now + durationSec + 0.15);
+    }
+
+    function triggerVoice(freq, startOffsetSec, durationSec, waveType = 'triangle', peakGain = 0.12, cutoffHz = 1600) {
+      ensureAudio();
+      const start = audioCtx.currentTime + startOffsetSec;
+      const osc = audioCtx.createOscillator();
+      const filter = audioCtx.createBiquadFilter();
+      const gain = audioCtx.createGain();
+
+      osc.type = waveType;
+      osc.frequency.setValueAtTime(freq, start);
+
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(cutoffHz, start);
+      filter.frequency.exponentialRampToValueAtTime(Math.max(320, cutoffHz * 0.38), start + durationSec);
+
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.linearRampToValueAtTime(peakGain, start + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + durationSec + 0.08);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start(start);
+      osc.stop(start + durationSec + 0.12);
+    }
+
+    function triggerStyleAccompaniment(chord, step8, eighthSec) {
+      const f = chord.freqs;
+
+      if (accompaniment === 'piano') {
+        if (step8 === 0 || step8 === 4) {
+          f.forEach((freq, i) => {
+            triggerVoice(freq, 0, eighthSec * 3.6, 'triangle', i === 0 ? 0.16 : 0.11, 1800);
+          });
+        }
+      } else if (accompaniment === 'guitar') {
+        if (step8 === 0 || step8 === 2 || step8 === 4) {
+          f.forEach((freq, i) => {
+            triggerVoice(freq, i * 0.022, eighthSec * 1.8, 'sawtooth', 0.09, 1350);
+          });
+        } else if (step8 === 3 || step8 === 7) {
+          f.slice(2).reverse().forEach((freq, i) => {
+            triggerVoice(freq, i * 0.016, eighthSec * 1.1, 'sawtooth', 0.07, 1200);
+          });
+        }
+      } else if (accompaniment === 'arpeggio') {
+        const arpPattern = [f[0], f[1], f[2], f[3], f[4], f[3], f[2], f[1]];
+        const noteFreq = arpPattern[step8];
+        const sustain = (step8 === 0 || step8 === 4) ? eighthSec * 2.8 : eighthSec * 1.9;
+        triggerVoice(noteFreq, 0, sustain, 'sine', step8 === 0 ? 0.22 : 0.16, 2000);
+        triggerVoice(noteFreq, 0, sustain * 0.8, 'triangle', 0.06, 1400);
+      } else if (accompaniment === 'rock') {
+        const isAccent = (step8 === 0 || step8 === 2 || step8 === 4 || step8 === 6);
+        const peak = isAccent ? 0.14 : 0.08;
+        const dur = eighthSec * 0.88;
+        triggerVoice(f[0], 0, dur, 'sawtooth', peak * 1.15, 1550);
+        triggerVoice(f[1], 0, dur, 'sawtooth', peak, 1550);
+        if (isAccent) {
+          f.slice(2).forEach(freq => {
+            triggerVoice(freq, 0, dur * 1.1, 'triangle', 0.11, 2100);
+          });
+        }
+      } else if (accompaniment === 'country') {
+        if (step8 === 0) {
+          triggerVoice(chord.bassRoot, 0, eighthSec * 1.6, 'triangle', 0.22, 1100);
+        } else if (step8 === 2 || step8 === 6) {
+          f.slice(2).forEach((freq, i) => {
+            triggerVoice(freq, i * 0.01, eighthSec * 0.75, 'sawtooth', 0.095, 1650);
+          });
+        } else if (step8 === 3 || step8 === 7) {
+          triggerVoice(chord.bassFifth, 0, eighthSec * 1.2, 'triangle', 0.17, 1300);
+          f.slice(3).forEach((freq, i) => {
+            triggerVoice(freq, i * 0.01, eighthSec * 0.9, 'triangle', 0.08, 1750);
+          });
+        }
+      }
+    }
+
+    // 渲染介面
+    const phrasesWrapper = document.getElementById('phrasesWrapper');
+    const statusBanner = document.getElementById('statusBanner');
+
+    function getTotalSteps() {
+      return stepsPerMeasure * TOTAL_MEASURES;
+    }
+
+    function renderGrid() {
+      phrasesWrapper.innerHTML = '';
+      const total = getTotalSteps();
+      if (selectedIdx >= total) selectedIdx = 0;
+
+      for (let pIdx = 0; pIdx < 4; pIdx++) {
+        const phraseSec = document.createElement('section');
+        phraseSec.className = 'phrase-section';
+        phraseSec.id = `phrase-sec-${pIdx}`;
+
+        const pHead = document.createElement('div');
+        pHead.className = 'phrase-header';
+        pHead.innerHTML = `
+          <div class="phrase-title">
+            <span>${PHRASE_META[pIdx].title}</span>
+            <span class="phrase-tag">${PHRASE_META[pIdx].role}</span>
+          </div>
+          <button class="btn-phrase-play" data-phrase="${pIdx}">▶ 試聽第 ${pIdx + 1} 句</button>
+        `;
+
+        pHead.querySelector('.btn-phrase-play').addEventListener('click', () => {
+          startPlayPhrase(pIdx);
+        });
+
+        const measuresGrid = document.createElement('div');
+        measuresGrid.className = 'measures-grid';
+
+        for (let offset = 0; offset < 4; offset++) {
+          const mIdx = pIdx * 4 + offset;
+          const chord = getChordByMeasure(mIdx);
+
+          const box = document.createElement('div');
+          box.className = 'measure-box';
+          box.id = `measure-box-${mIdx}`;
+
+          box.innerHTML = `
+            <div class="measure-header">
+              <div>
+                <span class="measure-num-badge">M${mIdx + 1}</span>
+                <span class="chord-badge chord-${chord.name}">${chord.name}</span>
+              </div>
+              <span class="chord-info">${chord.tones}</span>
+            </div>
+          `;
+
+          const stepsDiv = document.createElement('div');
+          stepsDiv.className = `steps-container grid-${stepsPerMeasure}`;
+
+          for (let s = 0; s < stepsPerMeasure; s++) {
+            const idx = mIdx * stepsPerMeasure + s;
+            const val = gridData[idx];
+            const cell = document.createElement('div');
+            cell.className = 'step-cell';
+            cell.id = `cell-${idx}`;
+            if (idx === selectedIdx) cell.classList.add('selected');
+            if (idx === playIdx) cell.classList.add('playing');
+            if (val === 'TIE') cell.classList.add('is-tie');
+
+            const beatText = stepsPerMeasure === 4 ? `${s + 1}` : (s % 2 === 0 ? `${s / 2 + 1}` : '&');
+            let noteText = '—';
+            let solfegeText = '';
+            let roleBadgeHtml = '';
+            let noteColor = '#475569';
+
+            if (val === 'TIE') {
+              noteText = '——';
+              solfegeText = '延音';
+              noteColor = '#fcd34d';
+            } else if (val && KEY_DICT[val]) {
+              const keyInfo = KEY_DICT[val];
+              const isChordTone = chord.pitchClasses.includes(keyInfo.pitchClass);
+              noteText = val;
+              solfegeText = keyInfo.solfege;
+
+              if (isChordTone) {
+                cell.classList.add('cell-chord-tone');
+                noteColor = '#6ee7b7';
+                roleBadgeHtml = `<span class="tone-role-tag role-chord">內</span>`;
+              } else {
+                cell.classList.add('cell-non-chord-tone');
+                noteColor = '#fda4af';
+                roleBadgeHtml = `<span class="tone-role-tag role-nonchord">外</span>`;
+              }
+            }
+
+            cell.innerHTML = `
+              <span class="beat-num">${beatText}</span>
+              ${roleBadgeHtml}
+              <span class="cell-note" style="color:${noteColor}">${noteText}</span>
+              <span class="cell-solfege">${solfegeText}</span>
+            `;
+
+            cell.addEventListener('click', () => {
+              selectedIdx = idx;
+              renderGrid();
+            });
+
+            stepsDiv.appendChild(cell);
+          }
+
+          box.appendChild(stepsDiv);
+          measuresGrid.appendChild(box);
+        }
+
+        phraseSec.appendChild(pHead);
+        phraseSec.appendChild(measuresGrid);
+        phrasesWrapper.appendChild(phraseSec);
+      }
+    }
+
+    function renderPiano() {
+      const whiteContainer = document.getElementById('whiteKeys');
+      const blackContainer = document.getElementById('blackKeys');
+      whiteContainer.innerHTML = '';
+      blackContainer.innerHTML = '';
+
+      PIANO_KEYS.forEach(k => {
+        if (!k.isBlack) {
+          const wk = document.createElement('div');
+          wk.className = 'white-key';
+          wk.id = `piano-${k.fullName}`;
+          wk.innerHTML = `
+            <span class="w-name">${k.fullName}</span>
+            <span class="w-solfege">${k.solfege}</span>
+          `;
+          wk.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            triggerKey(k, wk);
+          });
+          whiteContainer.appendChild(wk);
+        } else {
+          const bk = document.createElement('div');
+          bk.className = 'black-key';
+          bk.id = `piano-${k.fullName}`;
+          const leftPct = ((k.whiteIdx + 1) / 15) * 100 - (100 / 15) * 0.32;
+          bk.style.left = `${leftPct}%`;
+          bk.innerHTML = `<span class="b-name">${k.pitchClass}</span>`;
+          bk.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            triggerKey(k, bk);
+          });
+          blackContainer.appendChild(bk);
+        }
+      });
+    }
+
+    function triggerKey(keyObj, domEl) {
+      if (domEl) {
+        domEl.classList.add('active');
+        setTimeout(() => domEl.classList.remove('active'), 160);
+      }
+
+      const stepSec = (60 / bpm) * (4 / stepsPerMeasure);
+      playMelodyNote(keyObj.freq, stepSec * 1.1);
+
+      const mIdx = Math.floor(selectedIdx / stepsPerMeasure);
+      const chord = getChordByMeasure(mIdx);
+      const isChordTone = chord.pitchClasses.includes(keyObj.pitchClass);
+
+      statusBanner.innerHTML = `
+        <span style="color:#94a3b8; font-size:0.76rem;">第 ${mIdx + 1} 小節</span>
+        <strong style="color:${isChordTone ? '#6ee7b7' : '#fda4af'}; font-size:0.98rem;">${keyObj.fullName}</strong>
+        <span style="color:#fbbf24; font-weight:700;">(${keyObj.solfege})</span>
+        <span style="padding:1px 7px; border-radius:5px; font-size:0.74rem; font-weight:700;
+          background:${isChordTone ? 'rgba(16,185,129,0.22)' : 'rgba(244,63,94,0.22)'};
+          color:${isChordTone ? '#6ee7b7' : '#fda4af'};
+          border:1px solid ${isChordTone ? 'rgba(16,185,129,0.5)' : 'rgba(244,63,94,0.5)'};">
+          ${chord.name} ${isChordTone ? '和弦內音 ✓' : '和弦外音（經過／色彩音）'}
+        </span>
+      `;
+
+      gridData[selectedIdx] = keyObj.fullName;
+      if (selectedIdx < getTotalSteps() - 1) {
+        selectedIdx++;
+      }
+      renderGrid();
+      scrollCellIntoView(selectedIdx);
+    }
+
+    function scrollCellIntoView(stepIdx) {
+      const cellEl = document.getElementById(`cell-${stepIdx}`);
+      if (cellEl) {
+        cellEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    // 播放控制（全曲 16 小節 = 128 個八分音符；單句 4 小節 = 32 個八分音符）
+    function startPlayFull() {
+      if (isPlaying) {
+        stopPlay();
+        return;
+      }
+      ensureAudio();
+      playRangeStartEighth = 0;
+      playRangeEndEighth = 128;
+      isPlaying = true;
+      const btn = document.getElementById('btnPlay');
+      btn.textContent = '⏹ 停止播放';
+      btn.classList.add('playing');
+      tickEighth(0);
+    }
+
+    function startPlayPhrase(phraseIdx) {
+      stopPlay();
+      ensureAudio();
+      playRangeStartEighth = phraseIdx * 32;
+      playRangeEndEighth = (phraseIdx + 1) * 32;
+      isPlaying = true;
+      const btn = document.getElementById('btnPlay');
+      btn.textContent = `⏹ 停止（第${phraseIdx + 1}句）`;
+      btn.classList.add('playing');
+      tickEighth(playRangeStartEighth);
+    }
+
+    function stopPlay() {
+      isPlaying = false;
+      clearTimeout(timerId);
+      playIdx = -1;
+      const btn = document.getElementById('btnPlay');
+      btn.textContent = '▶ 播放全曲 (16小節)';
+      btn.classList.remove('playing');
+      renderGrid();
+    }
+
+    function tickEighth(eighthGlobalIdx) {
+      if (!isPlaying) return;
+
+      const eighthSec = 60 / bpm / 2;
+      const mIdx = Math.floor(eighthGlobalIdx / 8);
+      const pIdx = Math.floor(mIdx / 4);
+      const step8 = eighthGlobalIdx % 8;
+      const chord = getChordByMeasure(mIdx);
+
+      triggerStyleAccompaniment(chord, step8, eighthSec);
+
+      const isGridTrigger = (stepsPerMeasure === 8) || (eighthGlobalIdx % 2 === 0);
+      if (isGridTrigger) {
+        playIdx = (stepsPerMeasure === 8) ? eighthGlobalIdx : Math.floor(eighthGlobalIdx / 2);
+        const total = getTotalSteps();
+        const gridStepSec = (60 / bpm) * (4 / stepsPerMeasure);
+
+        const val = gridData[playIdx];
+        if (val && val !== 'TIE' && KEY_DICT[val]) {
+          let count = 1;
+          for (let k = playIdx + 1; k < total; k++) {
+            if (gridData[k] === 'TIE') count++;
+            else break;
+          }
+          playMelodyNote(KEY_DICT[val].freq, gridStepSec * count);
+        }
+
+        renderGrid();
+        const mBox = document.getElementById(`measure-box-${mIdx}`);
+        if (mBox) mBox.classList.add('active-measure');
+        const pSec = document.getElementById(`phrase-sec-${pIdx}`);
+        if (pSec) pSec.classList.add('active-phrase');
+
+        if (step8 === 0 && mIdx % 4 === 0) {
+          scrollCellIntoView(playIdx);
+        }
+      }
+
+      timerId = setTimeout(() => {
+        const nextIdx = eighthGlobalIdx + 1;
+        if (nextIdx >= playRangeEndEighth) {
+          if (isLoop) {
+            tickEighth(playRangeStartEighth);
+          } else {
+            stopPlay();
+          }
+        } else {
+          tickEighth(nextIdx);
+        }
+      }, eighthSec * 1000);
+    }
+
+    // 綁定按鈕事件
+    document.getElementById('btnPlay').addEventListener('click', startPlayFull);
+
+    document.getElementById('btnLoop').addEventListener('click', (e) => {
+      isLoop = !isLoop;
+      e.target.textContent = isLoop ? '🔁 循環：開' : '➡️ 循環：關';
+      e.target.classList.toggle('btn-active', isLoop);
+    });
+
+    document.getElementById('accompanimentMode').addEventListener('change', (e) => {
+      accompaniment = e.target.value;
+    });
+
+    document.getElementById('bpmInput').addEventListener('input', (e) => {
+      bpm = parseInt(e.target.value, 10);
+      document.getElementById('bpmText').textContent = bpm;
+    });
+
+    document.getElementById('btnMode16').addEventListener('click', () => {
+      if (stepsPerMeasure === 4) return;
+      stopPlay();
+      const newGrid = new Array(128).fill(null);
+      for (let i = 0; i < 64; i++) {
+        newGrid[i] = gridData[i * 2];
+      }
+      gridData = newGrid;
+      stepsPerMeasure = 4;
+      selectedIdx = Math.floor(selectedIdx / 2);
+      document.getElementById('btnMode16').classList.add('btn-active');
+      document.getElementById('btnMode32').classList.remove('btn-active');
+      renderGrid();
+    });
+
+    document.getElementById('btnMode32').addEventListener('click', () => {
+      if (stepsPerMeasure === 8) return;
+      stopPlay();
+      const newGrid = new Array(128).fill(null);
+      for (let i = 0; i < 64; i++) {
+        newGrid[i * 2] = gridData[i];
+        if (gridData[i] && gridData[i] !== 'TIE') {
+          newGrid[i * 2 + 1] = 'TIE';
+        }
+      }
+      gridData = newGrid;
+      stepsPerMeasure = 8;
+      selectedIdx = selectedIdx * 2;
+      document.getElementById('btnMode32').classList.add('btn-active');
+      document.getElementById('btnMode16').classList.remove('btn-active');
+      renderGrid();
+    });
+
+    document.getElementById('btnTie').addEventListener('click', () => {
+      if (selectedIdx > 0 && gridData[selectedIdx - 1] !== null) {
+        gridData[selectedIdx] = 'TIE';
+        if (selectedIdx < getTotalSteps() - 1) selectedIdx++;
+        renderGrid();
+      }
+    });
+
+    document.getElementById('btnRest').addEventListener('click', () => {
+      gridData[selectedIdx] = null;
+      if (selectedIdx < getTotalSteps() - 1) selectedIdx++;
+      renderGrid();
+    });
+
+    document.getElementById('btnClear').addEventListener('click', () => {
+      stopPlay();
+      gridData.fill(null);
+      selectedIdx = 0;
+      renderGrid();
+    });
+
+    document.getElementById('btnDemo').addEventListener('click', () => {
+      stopPlay();
+      gridData.fill(null);
+      if (stepsPerMeasure === 4) {
+        const demo64 = [
+          // 第 1 句（起）：平穩呈示主題
+          'E4', 'G4', 'A4', 'G4',
+          'E4', 'C4', 'D4', 'E4',
+          'F4', 'A4', 'C5', 'A4',
+          'G4', 'E4', 'D4', 'TIE',
+          // 第 2 句（承）：動機發展與下沉呼應
+          'E4', 'G4', 'A4', 'C5',
+          'B4', 'A4', 'G4', 'E4',
+          'F4', 'A4', 'G4', 'F4',
+          'E4', 'D4', 'C4', 'TIE',
+          // 第 3 句（轉）：高音區副歌張力推升
+          'C5', 'D5', 'E5', 'D5',
+          'C5', 'A4', 'C5', 'E5',
+          'F5', 'E5', 'D5', 'C5',
+          'D5', 'E5', 'D5', 'TIE',
+          // 第 4 句（合）：回歸主音穩定收束
+          'E5', 'D5', 'C5', 'G4',
+          'A4', 'B4', 'C5', 'A4',
+          'F4', 'A4', 'C5', 'B4',
+          'C5', 'TIE', 'TIE', 'TIE'
+        ];
+        demo64.forEach((n, i) => gridData[i] = n);
+      } else {
+        const demo128 = [
+          // 第 1 句（起）
+          'E4', 'TIE', 'G4', 'TIE', 'A4', 'G4', 'E4', 'TIE',
+          'E4', 'TIE', 'C4', 'TIE', 'D4', 'TIE', 'E4', 'TIE',
+          'F4', 'TIE', 'A4', 'TIE', 'C5', 'TIE', 'A4', 'G4',
+          'G4', 'TIE', 'E4', 'TIE', 'D4', 'TIE', 'TIE', 'TIE',
+          // 第 2 句（承）
+          'E4', 'TIE', 'G4', 'TIE', 'A4', 'TIE', 'C5', 'TIE',
+          'B4', 'A4', 'G4', 'TIE', 'E4', 'TIE', 'TIE', 'TIE',
+          'F4', 'TIE', 'A4', 'TIE', 'G4', 'TIE', 'F4', 'TIE',
+          'E4', 'TIE', 'D4', 'TIE', 'C4', 'TIE', 'TIE', 'TIE',
+          // 第 3 句（轉）
+          'C5', 'TIE', 'D5', 'TIE', 'E5', 'D5', 'C5', 'TIE',
+          'A4', 'TIE', 'C5', 'TIE', 'E5', 'TIE', 'TIE', 'TIE',
+          'F5', 'TIE', 'E5', 'TIE', 'D5', 'TIE', 'C5', 'TIE',
+          'D5', 'TIE', 'E5', 'TIE', 'D5', 'TIE', 'TIE', 'TIE',
+          // 第 4 句（合）
+          'E5', 'D5', 'C5', 'TIE', 'G4', 'TIE', 'A4', 'B4',
+          'C5', 'TIE', 'A4', 'TIE', 'E4', 'TIE', 'TIE', 'TIE',
+          'F4', 'TIE', 'A4', 'TIE', 'C5', 'TIE', 'B4', 'TIE',
+          'C5', 'TIE', 'TIE', 'TIE', 'TIE', 'TIE', 'TIE', 'TIE'
+        ];
+        demo128.forEach((n, i) => gridData[i] = n);
+      }
+      selectedIdx = 0;
+      renderGrid();
+      scrollCellIntoView(0);
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.repeat) return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        startPlayFull();
+        return;
+      }
+      const noteName = KEY_MAP[e.key.toLowerCase()];
+      if (noteName && KEY_DICT[noteName]) {
+        const el = document.getElementById(`piano-${noteName}`);
+        triggerKey(KEY_DICT[noteName], el);
+      }
+    });
+
+    // 初始化
+    renderGrid();
+    renderPiano();
+  </script>
+</body>
+</html>
